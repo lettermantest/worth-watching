@@ -6,7 +6,8 @@ if (!KEY) throw new Error('Set YOUTUBE_API_KEY in .env');
 
 const MIN_POINTS = +process.env.HN_MIN_POINTS || 10;
 const MIN_SECONDS = +process.env.MIN_SECONDS || 240; // drops Shorts / clips
-const PER_CHANNEL = { S: 1000, A: 1000, B: 500, C: 150, D: 50 };
+const MIN_VIEWS = +process.env.MIN_VIEWS || 10000;
+const PER_CHANNEL = { S: 1000, A: 1000, B: 500, C: 150, D: 50, X: 300, ALL: Infinity };
 const BAD_CATEGORIES = new Set(['10', '20']); // Music, Gaming (HN-sourced only)
 const TIER_URL = 'https://thume.ca/2026/11/01/youtube-tier-list-2026/';
 
@@ -41,7 +42,7 @@ async function channelUploads({ tier, id }) {
       return null;
     });
     if (!d) return;
-    for (const it of d.items) add(it.contentDetails.videoId, tier === 'X' ? { extra: true } : { tier });
+    for (const it of d.items) add(it.contentDetails.videoId, tier === 'X' || tier === 'ALL' ? { extra: true } : { tier });
     n += d.items.length;
     token = d.nextPageToken || '';
   } while (token && n < max);
@@ -76,13 +77,17 @@ console.log('Reading tier list...');
 const chans = await tierChannels();
 console.log(chans.length, 'channels');
 // extra AI / engineering / LLM / robotics channels, resolved by handle (1 quota unit each)
-const handles = JSON.parse(await readFile('scripts/extra-channels.json', 'utf8'));
+const fullChannels = ['UC8butISFwT-Wl7EV0hUK0BQ', '@Fireship', '@NVIDIADeveloper', '@theo'];
+const fullSet = new Set(fullChannels);
+const handles = JSON.parse(await readFile('scripts/extra-channels.json', 'utf8')).filter((h) => !fullSet.has(h));
 const extras = [];
-for (const h of handles) {
-  const d = await j('https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=' + encodeURIComponent(h) + '&key=' + KEY).catch(() => null);
-  if (d?.items?.length) extras.push({ tier: 'X', id: d.items[0].id, name: h }); else console.warn('handle not found', h);
+for (const [tier, list] of [['ALL', fullChannels], ['X', handles]]) {
+  for (const h of list) {
+    if (h.startsWith('UC')) { extras.push({ tier, id: h, name: h }); continue; }
+    const d = await j('https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=' + encodeURIComponent(h) + '&key=' + KEY).catch(() => null);
+    if (d?.items?.length) extras.push({ tier, id: d.items[0].id, name: h }); else console.warn('handle not found', h);
+  }
 }
-PER_CHANNEL.X = 300;
 chans.push(...extras);
 for (const [i, c] of chans.entries()) {
   await channelUploads(c);
@@ -99,12 +104,13 @@ const ids = [...vids.keys()];
 const chName = new Map(chans.map((c) => [c.id, c.name]));
 const lib = [];
 for (let i = 0; i < ids.length; i += 50) {
-  const d = await j(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${ids.slice(i, i + 50).join(',')}&key=${KEY}`);
+  const d = await j(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status,statistics&id=${ids.slice(i, i + 50).join(',')}&key=${KEY}`);
   for (const v of d.items) {
     const meta = vids.get(v.id);
     if (!v.contentDetails?.duration) continue;
     const d_ = dur(v.contentDetails.duration);
     if (d_ < MIN_SECONDS || v.status.embeddable === false) continue;
+    if (Number(v.statistics?.viewCount || 0) < MIN_VIEWS) continue;
     if (!meta.tier && !meta.extra && BAD_CATEGORIES.has(v.snippet.categoryId)) continue;
     const o = { id: v.id, t: v.snippet.title, c: v.snippet.channelTitle, d: d_, p: v.snippet.publishedAt.slice(0, 10) };
     if (meta.tier) o.tier = meta.tier;
