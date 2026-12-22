@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worth Watching</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Worth Watching</h1>
+  <input id="q" type="search" placeholder="Search titles and channels" autocomplete="off">
+  <input id="paste" type="text" placeholder="Paste a YouTube link, press Enter" autocomplete="off">
+</header>
+<section id="filters">
+  <select id="src"><option value="">All sources</option><option value="hn">Hacker News</option><option value="tier">Tristan's tier list</option><option value="extra">AI / LLM / robotics / eng</option></select>
+  <select id="tier"><option value="">Any tier</option><option>S</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+  <select id="year"><option value="">Any year</option></select>
+  <select id="len"><option value="">Any length</option><option value="0-900">Under 15 min</option><option value="900-2700">15 to 45 min</option><option value="2700-99999">Over 45 min</option></select>
+  <select id="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="hn">HN points</option><option value="rand">Random</option></select>
+  <label><input type="checkbox" id="unseen"> Hide watched</label>
+  <span id="count"></span>
+</section>
+<main id="grid"></main>
+<button id="more" hidden>Show more</button>
+<div id="player" hidden>
+  <div class="box">
+    <div class="frame"><iframe id="frame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <div class="bar"><strong id="ptitle"></strong><span id="pmeta"></span>
+      <a id="plink" target="_blank" rel="noopener">YouTube</a><a id="phn" target="_blank" rel="noopener" hidden>HN thread</a>
+      <button id="next">Next</button><button id="close">Close</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

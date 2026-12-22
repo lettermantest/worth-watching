@@ -1,0 +1,9 @@
+{
+  "name": "xreskin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --env-file=.env scripts/build.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}
