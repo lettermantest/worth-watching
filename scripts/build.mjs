@@ -80,9 +80,14 @@ console.log(chans.length, 'channels');
 const fullChannels = [
   'UC8butISFwT-Wl7EV0hUK0BQ', '@Fireship', '@NVIDIADeveloper', '@theo',
   '@claude', 'UCXZCJLdBC09xxGZ6gcdrc6A', '@NintendoAmerica', 'UCUMZ7gohGI9HcU9VNsr2FJQ',
-  '@TheBuilders_Kscope', '@DwarkeshPatel', '@VICENews', '@joerogan',
+  '@TheBuilders_Kscope', '@DwarkeshPatel', '@joerogan',
   '@digikey', '@neuralink', '@fdotinc', '@NotJustBikes', '@RealLifeLore',
+  '@ThePrimeagenHighlights', '@ThePrimeTimeagen', '@ThePrimeagen',
+  '@DesigningGoodIdeas', '@a16z', '@AndrejKarpathy', '@tesla',
+  'UCtI0Hodo5o5dUb67FeUjDeA', 'UCUpmmT1Gm_raVpqSvQYyd2Q', '@Tech-Europe',
+  '@dzumq', '@SuperfastMatt', '@TheRetroFuture',
 ];
+for (const id of ['3xf3A6VSyqA', 'r3b5VowdjmU', 'Oa1cVFzrQKw', '_CB6Ya_Bdzs']) add(id, { extra: true });
 const fullSet = new Set([...fullChannels.map((h) => h.toLowerCase()), '@openai']);
 const handles = JSON.parse(await readFile('scripts/extra-channels.json', 'utf8')).filter((h) => !fullSet.has(h.toLowerCase()));
 const extras = [];
@@ -117,6 +122,7 @@ for (let i = 0; i < ids.length; i += 50) {
     const d_ = dur(v.contentDetails.duration);
     if (d_ < MIN_SECONDS || v.status.embeddable === false) continue;
     if (Number(v.statistics?.viewCount || 0) < MIN_VIEWS) continue;
+    if (/^vice news$/i.test(v.snippet.channelTitle)) continue;
     if (!meta.tier && !meta.extra && BAD_CATEGORIES.has(v.snippet.categoryId)) continue;
     const o = { id: v.id, t: v.snippet.title, c: v.snippet.channelTitle, d: d_, p: v.snippet.publishedAt.slice(0, 10) };
     if (meta.tier) o.tier = meta.tier;
