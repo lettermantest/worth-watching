@@ -77,14 +77,20 @@ console.log('Reading tier list...');
 const chans = await tierChannels();
 console.log(chans.length, 'channels');
 // extra AI / engineering / LLM / robotics channels, resolved by handle (1 quota unit each)
-const fullChannels = ['UC8butISFwT-Wl7EV0hUK0BQ', '@Fireship', '@NVIDIADeveloper', '@theo'];
-const fullSet = new Set(fullChannels);
-const handles = JSON.parse(await readFile('scripts/extra-channels.json', 'utf8')).filter((h) => !fullSet.has(h));
+const fullChannels = [
+  'UC8butISFwT-Wl7EV0hUK0BQ', '@Fireship', '@NVIDIADeveloper', '@theo',
+  '@claude', 'UCXZCJLdBC09xxGZ6gcdrc6A', '@NintendoAmerica', 'UCUMZ7gohGI9HcU9VNsr2FJQ',
+  '@TheBuilders_Kscope', '@DwarkeshPatel', '@VICENews', '@joerogan',
+  '@digikey', '@neuralink', '@fdotinc', '@NotJustBikes', '@RealLifeLore',
+];
+const fullSet = new Set([...fullChannels.map((h) => h.toLowerCase()), '@openai']);
+const handles = JSON.parse(await readFile('scripts/extra-channels.json', 'utf8')).filter((h) => !fullSet.has(h.toLowerCase()));
 const extras = [];
 for (const [tier, list] of [['ALL', fullChannels], ['X', handles]]) {
   for (const h of list) {
     if (h.startsWith('UC')) { extras.push({ tier, id: h, name: h }); continue; }
-    const d = await j('https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=' + encodeURIComponent(h) + '&key=' + KEY).catch(() => null);
+    let d = await j('https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=' + encodeURIComponent(h) + '&key=' + KEY).catch(() => null);
+    if (!d?.items?.length) d = await j('https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=' + encodeURIComponent(h.replace(/^@/, '')) + '&key=' + KEY).catch(() => null);
     if (d?.items?.length) extras.push({ tier, id: d.items[0].id, name: h }); else console.warn('handle not found', h);
   }
 }
